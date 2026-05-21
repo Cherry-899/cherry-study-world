@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Cherry Study World</title>
+
+<style>
+*{
+  box-sizing:border-box;
+}
+
+body{
+  margin:0;
+  font-family:Arial, sans-serif;
+  background:linear-gradient(120deg,#f4f6ff,#eef8ff);
+  color:#1d1d1d;
+  transition:0.3s;
+  overflow-x:hidden;
+}
+
+body.dark{
+  background:#111827;
+  color:white;
+}
+
+.header{
+  background:linear-gradient(135deg,#6a11cb,#2575fc,#00c6ff);
+  color:white;
+  text-align:center;
+  padding:24px;
+  font-size:30px;
+  font-weight:bold;
+  box-shadow:0 8px 24px rgba(37,117,252,0.35);
+  animation:slideDown 0.7s ease;
+}
+
+@keyframes slideDown{
+  from{opacity:0; transform:translateY(-30px);}
+  to{opacity:1; transform:translateY(0);}
+}
+
+.topbar{
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  padding:18px;
+  flex-wrap:wrap;
+}
+
+.search{
+  width:55%;
+  min-width:230px;
+  padding:13px;
+  border-radius:14px;
+  border:1px solid #ccd4ff;
+  outline:none;
+  box-shadow:0 4px 14px rgba(0,0,0,0.08);
+}
+
+.btn{
+  padding:12px 17px;
+  border:none;
+  border-radius:14px;
+  background:linear-gradient(135deg,#2575fc,#6a11cb);
+  color:white;
+  cursor:pointer;
+  font-weight:bold;
+  transition:0.25s;
+}
+
+.btn:hover{
+  transform:translateY(-3px) scale(1.03);
+  box-shadow:0 8px 18px rgba(37,117,252,0.35);
+}
+
+.container{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:22px;
+  padding:24px;
+}
+
+.card{
+  background:rgba(255,255,255,0.9);
+  padding:22px;
+  border-radius:18px;
+  box-shadow:0 10px 28px rgba(0,0,0,0.12);
+  transition:0.35s;
+  animation:cardPop 0.7s ease;
+  border:1px solid rgba(37,117,252,0.15);
+}
+
+.card:hover{
+  transform:translateY(-10px);
+  box-shadow:0 16px 34px rgba(37,117,252,0.25);
+}
+
+@keyframes cardPop{
+  from{opacity:0; transform:translateY(35px) scale(0.95);}
+  to{opacity:1; transform:translateY(0) scale(1);}
+}
+
+body.dark .card{
+  background:#1f2937;
+}
+
+.btn-link{
+  display:block;
+  margin:10px 0;
+  padding:13px;
+  background:linear-gradient(135deg,#6a11cb,#2575fc);
+  color:white;
+  text-decoration:none;
+  border-radius:13px;
+  transition:0.25s;
+  font-weight:bold;
+}
+
+.btn-link:hover{
+  transform:translateX(8px);
+  box-shadow:0 8px 18px rgba(106,17,203,0.35);
+}
+
+/* SIDEBAR */
+.sidebar{
+  position:fixed;
+  left:-300px;
+  top:0;
+  width:280px;
+  height:100vh;
+  background:white;
+  box-shadow:8px 0 25px rgba(0,0,0,0.25);
+  z-index:1000;
+  padding:22px;
+  transition:0.4s ease;
+  overflow:auto;
+}
+
+.sidebar.active{
+  left:0;
+}
+
+body.dark .sidebar{
+  background:#1f2937;
+}
+
+.close-btn{
+  float:right;
+  background:#ff3b3b;
+  color:white;
+  border:none;
+  border-radius:50%;
+  width:32px;
+  height:32px;
+  cursor:pointer;
+}
+
+.side-item{
+  width:100%;
+  margin:11px 0;
+  padding:15px;
+  border:none;
+  border-radius:14px;
+  background:linear-gradient(135deg,#6a11cb,#2575fc);
+  color:white;
+  cursor:pointer;
+  font-size:16px;
+  font-weight:bold;
+  transition:0.3s;
+}
+
+.side-item:hover{
+  transform:scale(1.06);
+}
+
+.overlay{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.35);
+  z-index:999;
+}
+
+.overlay.active{
+  display:block;
+}
+
+/* TOOL PANELS */
+.tool-section{
+  padding:25px;
+  display:flex;
+  justify-content:center;
+}
+
+.panel{
+  display:none;
+  width:92%;
+  max-width:860px;
+  background:white;
+  padding:25px;
+  border-radius:20px;
+  box-shadow:0 14px 35px rgba(0,0,0,0.14);
+  text-align:center;
+  animation:toolOpen 0.45s ease;
+}
+
+.panel.active{
+  display:block;
+}
+
+body.dark .panel{
+  background:#1f2937;
+}
+
+@keyframes toolOpen{
+  from{opacity:0; transform:translateY(35px) scale(0.94);}
+  to{opacity:1; transform:translateY(0) scale(1);}
+}
+
+input{
+  width:85%;
+  padding:12px;
+  margin:8px;
+  border-radius:12px;
+  border:1px solid #aaa;
+  outline:none;
+}
+
+textarea{
+  width:90%;
+  min-height:150px;
+  padding:12px;
+  border-radius:14px;
+  border:1px solid #aaa;
+  resize:vertical;
+  outline:none;
+}
+
+.calc-buttons{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
+  margin-top:16px;
+}
+
+.calc-buttons button{
+  padding:14px;
+  border:none;
+  border-radius:12px;
+  background:#2575fc;
+  color:white;
+  font-size:16px;
+  cursor:pointer;
+  transition:0.2s;
+}
+
+.calc-buttons button:hover{
+  background:#6a11cb;
+  transform:scale(1.06);
+}
+
+#timer{
+  font-size:42px;
+  font-weight:bold;
+  margin:18px;
+  color:#2575fc;
+}
+
+canvas{
+  border:1px solid #ccc;
+  max-width:100%;
+  background:white;
+  border-radius:12px;
+}
+
+.chat-box{
+  height:250px;
+  overflow:auto;
+  text-align:left;
+  background:#f4f6ff;
+  padding:15px;
+  border-radius:15px;
+  margin:15px 0;
+}
+
+body.dark .chat-box{
+  background:#111827;
+}
+
+.msg{
+  padding:10px 12px;
+  margin:8px 0;
+  border-radius:12px;
+  animation:msgPop 0.3s ease;
+}
+
+.user-msg{
+  background:#2575fc;
+  color:white;
+  margin-left:20%;
+}
+
+.bot-msg{
+  background:#e5e7eb;
+  color:#111;
+  margin-right:20%;
+}
+
+@keyframes msgPop{
+  from{opacity:0; transform:translateY(10px);}
+  to{opacity:1; transform:translateY(0);}
+}
+
+/* NEW STUDY FEATURES */
+.study-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:16px;
+  margin-top:18px;
+}
+
+.study-tile{
+  padding:18px;
+  border-radius:18px;
+  background:linear-gradient(135deg,#ffffff,#eef6ff);
+  box-shadow:0 10px 24px rgba(37,117,252,0.15);
+  transition:0.3s;
+  text-align:left;
+}
+
+.study-tile:hover{
+  transform:translateY(-8px) scale(1.02);
+}
+
+body.dark .study-tile{
+  background:linear-gradient(135deg,#1f2937,#111827);
+}
+
+.progress-wrap{
+  width:90%;
+  height:18px;
+  background:#e5e7eb;
+  border-radius:20px;
+  margin:15px auto;
+  overflow:hidden;
+}
+
+.progress-bar{
+  width:0%;
+  height:100%;
+  background:linear-gradient(135deg,#00c6ff,#2575fc);
+  transition:0.4s;
+}
+
+.topic-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  padding:10px;
+  margin:8px auto;
+  width:90%;
+  border-radius:12px;
+  background:#f4f6ff;
+}
+
+body.dark .topic-row{
+  background:#111827;
+}
+
+.subject-hero{
+  padding:20px;
+  border-radius:20px;
+  background:linear-gradient(135deg,#6a11cb,#2575fc,#00c6ff);
+  color:white;
+  animation:toolOpen 0.45s ease;
+}
+
+.subject-links a{
+  display:block;
+  margin:10px 0;
+  padding:13px;
+  border-radius:14px;
+  color:white;
+  text-decoration:none;
+  background:rgba(255,255,255,0.18);
+  transition:0.25s;
+}
+
+.subject-links a:hover{
+  background:rgba(255,255,255,0.3);
+  transform:translateX(8px);
+}
+
+@media(max-width:600px){
+  .header{font-size:24px;}
+  .search{width:90%;}
+  .calc-buttons{grid-template-columns:repeat(3,1fr);}
+  .topic-row{flex-direction:column;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">📚 Cherry Study World 🚀</div>
+
+<div class="topbar">
+  <button class="btn" onclick="openTools()">☰ Tools</button>
+  <input class="search" id="searchInput" onkeyup="searchCards()" placeholder="Search subjects...">
+  <button class="btn" onclick="toggleDark()">🌙</button>
+</div>
+
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<div class="sidebar" id="sidebar">
+  <button class="close-btn" onclick="toggleSidebar()">×</button>
+  <h2>Study Tools</h2>
+
+  <button class="side-item" onclick="showPanel('calculator')">🧮 Scientific Calculator</button>
+  <button class="side-item" onclick="showPanel('timerPanel')">⏱️ Pomodoro Timer</button>
+  <button class="side-item" onclick="showPanel('graphPanel')">📈 Graph Drawer</button>
+  <button class="side-item" onclick="showPanel('aiPanel')">🤖 Cherry AI</button>
+  <button class="side-item" onclick="showPanel('notesPanel')">📝 Notes</button>
+  <button class="side-item" onclick="showPanel('syllabusPanel')">✅ Syllabus Tracker</button>
+  <button class="side-item" onclick="showPanel('marksPanel')">🏆 Marks Calculator</button>
+  <button class="side-item" onclick="showPanel('subjectsPanel')">📚 Subject Pages</button>
+</div>
+
+<div class="container">
+
+  <div class="card">
+    <h2>📘 10th Class</h2>
+    <a class="btn-link" href="https://ncert.nic.in/textbook.php" target="_blank">NCERT English Textbooks</a>
+    <a class="btn-link" href="https://ncert.nic.in/" target="_blank">NCERT Official Site</a>
+  </div>
+
+  <div class="card">
+    <h2>🧪 Inter 1st Year</h2>
+    <a class="btn-link" href="https://ncert.nic.in/textbook.php" target="_blank">Maths Textbook</a>
+    <a class="btn-link" href="https://ncert.nic.in/textbook.php" target="_blank">Physics Textbook</a>
+    <a class="btn-link" href="https://ncert.nic.in/textbook.php" target="_blank">Chemistry Textbook</a>
+    <a class="btn-link" href="https://ncert.nic.in/" target="_blank">NCERT English Site</a>
+  </div>
+
+  <div class="card">
+    <h2>🚀 Inter 2nd Year</h2>
+    <a class="btn-link" href="https://ncert.nic.in/textbook.php" target="_blank">Maths Textbook</a>
+    <a class="btn-link" href="https://ncert.nic.in/textbook.php" target="_blank">Physics Textbook</a>
+    <a class="btn-link" href="https://ncert.nic.in/textbook.php" target="_blank">Chemistry Textbook</a>
+    <a class="btn-link" href="https://ncert.nic.in/" target="_blank">NCERT English Site</a>
+  </div>
+
+</div>
+
+<div class="tool-section">
+
+  <div class="panel" id="calculator">
+    <h2>🧮 Scientific Calculator</h2>
+    <input id="exp" placeholder="Example: sin(30), sqrt(25), 5^2">
+    <br>
+    <button class="btn" onclick="calc()">Calculate</button>
+    <div id="calcOut"></div>
+
+    <div class="calc-buttons">
+      <button onclick="addVal('sin(')">sin</button>
+      <button onclick="addVal('cos(')">cos</button>
+      <button onclick="addVal('tan(')">tan</button>
+      <button onclick="addVal('sqrt(')">√</button>
+      <button onclick="addVal('log(')">log</button>
+      <button onclick="addVal('^')">xʸ</button>
+      <button onclick="addVal('(')">(</button>
+      <button onclick="addVal(')')">)</button>
+      <button onclick="addVal('7')">7</button>
+      <button onclick="addVal('8')">8</button>
+      <button onclick="addVal('9')">9</button>
+      <button onclick="addVal('/')">÷</button>
+      <button onclick="addVal('4')">4</button>
+      <button onclick="addVal('5')">5</button>
+      <button onclick="addVal('6')">6</button>
+      <button onclick="addVal('*')">×</button>
+      <button onclick="addVal('1')">1</button>
+      <button onclick="addVal('2')">2</button>
+      <button onclick="addVal('3')">3</button>
+      <button onclick="addVal('-')">−</button>
+      <button onclick="addVal('0')">0</button>
+      <button onclick="addVal('.')">.</button>
+      <button onclick="clearCalc()">C</button>
+      <button onclick="addVal('+')">+</button>
+    </div>
+  </div>
+
+  <div class="panel" id="timerPanel">
+    <h2>⏱️ Pomodoro Timer</h2>
+    <div id="timer">25:00</div>
+    <button class="btn" onclick="startTimer()">Start</button>
+    <button class="btn" onclick="pauseTimer()">Pause</button>
+    <button class="btn" onclick="resetTimer()">Reset</button>
+  </div>
+
+  <div class="panel" id="graphPanel">
+    <h2>📈 Graph Drawer</h2>
+    <input id="eq" placeholder="x*x, sin(x), cos(x), tan(x)">
+    <br>
+    <button class="btn" onclick="drawGraph()">Draw</button>
+    <br><br>
+    <canvas id="graph" width="520" height="320"></canvas>
+  </div>
+
+  <div class="panel" id="aiPanel">
+    <h2>🤖 Cherry AI Chatbot</h2>
+    <div class="chat-box" id="chatBox">
+      <div class="msg bot-msg">Hi Cherry! Ask me about Maths, Physics, Chemistry, timetable, formulas, motivation, or calculations.</div>
+    </div>
+    <input id="aiInput" placeholder="Ask Cherry AI...">
+    <br>
+    <button class="btn" onclick="askAI()">Send</button>
+  </div>
+
+  <div class="panel" id="notesPanel">
+    <h2>📝 Notes Section</h2>
+    <input id="noteTitle" placeholder="Note title">
+    <textarea id="noteText" placeholder="Write your study notes here..."></textarea>
+    <br>
+    <button class="btn" onclick="saveNote()">Save Note</button>
+    <button class="btn" onclick="clearNotes()">Clear Notes</button>
+    <div id="notesList" class="study-grid"></div>
+  </div>
+
+  <div class="panel" id="syllabusPanel">
+    <h2>✅ Syllabus Tracker</h2>
+    <input id="topicInput" placeholder="Add chapter/topic name">
+    <br>
+    <button class="btn" onclick="addTopic()">Add Topic</button>
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <h3 id="progressText">0% Completed</h3>
+    <div id="topicList"></div>
+  </div>
+
+  <div class="panel" id="marksPanel">
+    <h2>🏆 Marks Calculator</h2>
+    <input id="totalMarks" type="number" placeholder="Total marks">
+    <input id="scoredMarks" type="number" placeholder="Scored marks">
+    <br>
+    <button class="btn" onclick="calculateMarks()">Calculate</button>
+    <h3 id="marksResult"></h3>
+  </div>
+
+  <div class="panel" id="subjectsPanel">
+    <h2>📚 Subject-wise Pages</h2>
+
+    <div class="study-grid">
+      <div class="study-tile">
+        <h3>🧮 Maths</h3>
+        <p>Formulas, practice problems, examples, and NCERT resources.</p>
+        <button class="btn" onclick="openSubject('Maths')">Open</button>
+      </div>
+
+      <div class="study-tile">
+        <h3>⚛️ Physics</h3>
+        <p>Concepts, formulas, numericals, diagrams, and NCERT resources.</p>
+        <button class="btn" onclick="openSubject('Physics')">Open</button>
+      </div>
+
+      <div class="study-tile">
+        <h3>🧪 Chemistry</h3>
+        <p>Reactions, definitions, organic flow charts, and NCERT resources.</p>
+        <button class="btn" onclick="openSubject('Chemistry')">Open</button>
+      </div>
+    </div>
+
+    <div id="subjectView" style="margin-top:20px;"></div>
+  </div>
+
+</div>
+
+<script>
+function toggleDark(){
+  document.body.classList.toggle("dark");
+}
+
+function toggleSidebar(){
+  document.getElementById("sidebar").classList.toggle("active");
+  document.getElementById("overlay").classList.toggle("active");
+}
+
+function openTools(){
+  document.getElementById("sidebar").classList.add("active");
+  document.getElementById("overlay").classList.add("active");
+  showOnlyPanel("calculator");
+}
+
+function showOnlyPanel(id){
+  document.querySelectorAll(".panel").forEach(panel=>{
+    panel.classList.remove("active");
+  });
+  document.getElementById(id).classList.add("active");
+}
+
+function showPanel(id){
+  showOnlyPanel(id);
+  toggleSidebar();
+}
+
+function searchCards(){
+  let input=document.getElementById("searchInput").value.toLowerCase();
+  document.querySelectorAll(".card").forEach(c=>{
+    c.style.display=c.innerText.toLowerCase().includes(input)?"block":"none";
+  });
+}
+
+/* CALCULATOR */
+function addVal(v){
+  document.getElementById("exp").value += v;
+}
+
+function clearCalc(){
+  document.getElementById("exp").value="";
+  document.getElementById("calcOut").innerHTML="";
+}
+
+function calc(){
+  let e=document.getElementById("exp").value;
+
+  e=e.replaceAll("sin","Math.sin");
+  e=e.replaceAll("cos","Math.cos");
+  e=e.replaceAll("tan","Math.tan");
+  e=e.replaceAll("sqrt","Math.sqrt");
+  e=e.replaceAll("log","Math.log10");
+  e=e.replaceAll("^","**");
+
+  try{
+    document.getElementById("calcOut").innerHTML="Answer: " + eval(e);
+  }catch{
+    document.getElementById("calcOut").innerHTML="Error";
+  }
+}
+
+/* TIMER */
+let t=1500, inter=null;
+
+function update(){
+  let m=Math.floor(t/60);
+  let s=t%60;
+  document.getElementById("timer").innerHTML=m+":"+String(s).padStart(2,"0");
+}
+
+function startTimer(){
+  if(inter) return;
+  inter=setInterval(()=>{
+    if(t>0){
+      t--;
+      update();
+    }else{
+      clearInterval(inter);
+      inter=null;
+      alert("Pomodoro completed! Take a 5 minute break.");
+    }
+  },1000);
+}
+
+function pauseTimer(){
+  clearInterval(inter);
+  inter=null;
+}
+
+function resetTimer(){
+  clearInterval(inter);
+  inter=null;
+  t=1500;
+  update();
+}
+
+update();
+
+/* GRAPH */
+function drawGraph(){
+  let c=document.getElementById("graph");
+  let ctx=c.getContext("2d");
+  let eq=document.getElementById("eq").value;
+
+  ctx.clearRect(0,0,c.width,c.height);
+
+  let w=c.width,h=c.height;
+  let cx=w/2,cy=h/2;
+
+  ctx.strokeStyle="#aaa";
+  ctx.beginPath();
+  ctx.moveTo(0,cy);
+  ctx.lineTo(w,cy);
+  ctx.moveTo(cx,0);
+  ctx.lineTo(cx,h);
+  ctx.stroke();
+
+  ctx.strokeStyle="#2575fc";
+  ctx.lineWidth=2;
+  ctx.beginPath();
+
+  let first=true;
+
+  for(let px=-260; px<260; px++){
+    let x=px/25;
+    let expr=eq
+      .replaceAll("sin","Math.sin")
+      .replaceAll("cos","Math.cos")
+      .replaceAll("tan","Math.tan")
+      .replaceAll("^","**");
+
+    try{
+      let y=eval(expr.replaceAll("x","("+x+")"));
+      let dx=cx+px;
+      let dy=cy-y*25;
+
+      if(first){
+        ctx.moveTo(dx,dy);
+        first=false;
+      }else{
+        ctx.lineTo(dx,dy);
+      }
+    }catch{}
+  }
+
+  ctx.stroke();
+  ctx.lineWidth=1;
+}
+
+/* CHERRY AI */
+function addMessage(text,type){
+  let box=document.getElementById("chatBox");
+  let msg=document.createElement("div");
+  msg.className="msg " + type;
+  msg.innerHTML=text;
+  box.appendChild(msg);
+  box.scrollTop=box.scrollHeight;
+}
+
+function askAI(){
+  let input=document.getElementById("aiInput");
+  let q=input.value.trim();
+  if(q==="") return;
+
+  addMessage(q,"user-msg");
+  input.value="";
+
+  let ans=getAIAnswer(q);
+  setTimeout(()=>{
+    addMessage(ans,"bot-msg");
+  },400);
+}
+
+function getAIAnswer(q){
+  let s=q.toLowerCase();
+
+  if(/^[0-9+\-*/(). ^]+$/.test(s)){
+    try{
+      let exp=s.replaceAll("^","**");
+      return "Answer: " + eval(exp);
+    }catch{}
+  }
+
+  if(s.includes("math") || s.includes("maths")){
+    return "Maths ki daily 1 hour practice best. First formulas revise cheyyi, then examples, last lo exercise problems solve cheyyi.";
+  }
+
+  if(s.includes("physics")){
+    return "Physics lo formulas + concepts important. One chapter ki short notes prepare chesi, numericals daily practice cheyyi.";
+  }
+
+  if(s.includes("chemistry") || s.includes("chem")){
+    return "Chemistry lo reactions, formulas, definitions separate ga note chesuko. Organic ki flow chart method use cheyyi.";
+  }
+
+  if(s.includes("timetable") || s.includes("time table")){
+    return "Best timetable: Morning Maths, afternoon Physics, evening Chemistry, night 20 minutes revision. Pomodoro 25+5 method use cheyyi.";
+  }
+
+  if(s.includes("motivation") || s.includes("lazy") || s.includes("tired")){
+    return "Cherry, small target start cheyyi: just 25 minutes. Start ayyaka confidence automatic ga vastundi.";
+  }
+
+  if(s.includes("formula")){
+    return "Formula tip: formula book maintain cheyyi. Maths, Physics, Chemistry formulas separate pages lo write chesi daily 10 minutes revise cheyyi.";
+  }
+
+  if(s.includes("ncert")){
+    return "NCERT textbooks kosam dashboard lo subject buttons click cheyyi. Avi official NCERT site ki redirect chestayi.";
+  }
+
+  if(s.includes("hello") || s.includes("hi")){
+    return "Hi Cherry! Nenu Cherry AI. Study, formulas, timetable, calculator, subjects gurinchi ask cheyyi.";
+  }
+
+  return "Good question Cherry. Nenu offline chatbot kabatti limited answers istanu. But study tips, Maths, Physics, Chemistry, timetable, formulas, motivation and calculations lo help chestha.";
+}
+
+/* NOTES */
+function saveNote(){
+  let title=document.getElementById("noteTitle").value.trim();
+  let text=document.getElementById("noteText").value.trim();
+
+  if(title==="" || text===""){
+    alert("Title and note both required Cherry!");
+    return;
+  }
+
+  let notes=JSON.parse(localStorage.getItem("cherryNotes")) || [];
+  notes.push({title:title,text:text});
+  localStorage.setItem("cherryNotes",JSON.stringify(notes));
+
+  document.getElementById("noteTitle").value="";
+  document.getElementById("noteText").value="";
+  loadNotes();
+}
+
+function loadNotes(){
+  let notes=JSON.parse(localStorage.getItem("cherryNotes")) || [];
+  let list=document.getElementById("notesList");
+  if(!list) return;
+
+  list.innerHTML="";
+  notes.forEach((n,index)=>{
+    list.innerHTML += `
+      <div class="study-tile">
+        <h3>${n.title}</h3>
+        <p>${n.text}</p>
+        <button class="btn" onclick="deleteNote(${index})">Delete</button>
+      </div>
+    `;
+  });
+}
+
+function deleteNote(index){
+  let notes=JSON.parse(localStorage.getItem("cherryNotes")) || [];
+  notes.splice(index,1);
+  localStorage.setItem("cherryNotes",JSON.stringify(notes));
+  loadNotes();
+}
+
+function clearNotes(){
+  localStorage.removeItem("cherryNotes");
+  loadNotes();
+}
+
+/* SYLLABUS TRACKER */
+function addTopic(){
+  let topic=document.getElementById("topicInput").value.trim();
+  if(topic==="") return;
+
+  let topics=JSON.parse(localStorage.getItem("cherryTopics")) || [];
+  topics.push({name:topic,done:false});
+  localStorage.setItem("cherryTopics",JSON.stringify(topics));
+
+  document.getElementById("topicInput").value="";
+  loadTopics();
+}
+
+function loadTopics(){
+  let topics=JSON.parse(localStorage.getItem("cherryTopics")) || [];
+  let list=document.getElementById("topicList");
+  if(!list) return;
+
+  list.innerHTML="";
+  let doneCount=0;
+
+  topics.forEach((t,index)=>{
+    if(t.done) doneCount++;
+
+    list.innerHTML += `
+      <div class="topic-row">
+        <span>${t.done ? "✅" : "⬜"} ${t.name}</span>
+        <button class="btn" onclick="toggleTopic(${index})">${t.done ? "Undo" : "Done"}</button>
+      </div>
+    `;
+  });
+
+  let percent=topics.length ? Math.round((doneCount/topics.length)*100) : 0;
+  document.getElementById("progressBar").style.width=percent+"%";
+  document.getElementById("progressText").innerHTML=percent+"% Completed";
+}
+
+function toggleTopic(index){
+  let topics=JSON.parse(localStorage.getItem("cherryTopics")) || [];
+  topics[index].done=!topics[index].done;
+  localStorage.setItem("cherryTopics",JSON.stringify(topics));
+  loadTopics();
+}
+
+/* MARKS CALCULATOR */
+function calculateMarks(){
+  let total=Number(document.getElementById("totalMarks").value);
+  let scored=Number(document.getElementById("scoredMarks").value);
+
+  if(total<=0 || scored<0 || scored>total){
+    document.getElementById("marksResult").innerHTML="Enter valid marks Cherry.";
+    return;
+  }
+
+  let percent=((scored/total)*100).toFixed(2);
+  let grade="";
+
+  if(percent>=90) grade="A+ Excellent";
+  else if(percent>=75) grade="A Very Good";
+  else if(percent>=60) grade="B Good";
+  else if(percent>=40) grade="C Pass";
+  else grade="Need more practice";
+
+  document.getElementById("marksResult").innerHTML=
+    "Percentage: "+percent+"%<br>Grade: "+grade;
+}
+
+/* SUBJECT PAGES */
+function openSubject(subject){
+  let info={
+    Maths:{
+      icon:"🧮",
+      tips:"Daily formulas revise cheyyi, examples solve cheyyi, then exercise problems practice cheyyi.",
+      links:[
+        ["NCERT Maths Textbooks","https://ncert.nic.in/textbook.php"],
+        ["NCERT Official Site","https://ncert.nic.in/"]
+      ]
+    },
+    Physics:{
+      icon:"⚛️",
+      tips:"Concept first, formula next, numerical last. Diagrams and units compulsory revise cheyyi.",
+      links:[
+        ["NCERT Physics Textbooks","https://ncert.nic.in/textbook.php"],
+        ["NCERT Official Site","https://ncert.nic.in/"]
+      ]
+    },
+    Chemistry:{
+      icon:"🧪",
+      tips:"Reactions, definitions, formulas separate notes lo maintain cheyyi. Organic ki flow charts best.",
+      links:[
+        ["NCERT Chemistry Textbooks","https://ncert.nic.in/textbook.php"],
+        ["NCERT Official Site","https://ncert.nic.in/"]
+      ]
+    }
+  };
+
+  let s=info[subject];
+
+  document.getElementById("subjectView").innerHTML=`
+    <div class="subject-hero">
+      <h2>${s.icon} ${subject} Study Page</h2>
+      <p>${s.tips}</p>
+      <div class="subject-links">
+        <a href="${s.links[0][1]}" target="_blank">${s.links[0][0]}</a>
+        <a href="${s.links[1][1]}" target="_blank">${s.links[1][0]}</a>
+      </div>
+    </div>
+  `;
+}
+
+window.addEventListener("load",()=>{
+  loadNotes();
+  loadTopics();
+});
+</script>
+
+</body>
+</html>
